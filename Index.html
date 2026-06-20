@@ -1,0 +1,287 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Frecuencia educativa — de Radio Sutatenza a la IA</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400..700&family=Inter:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bakelite:#241712;
+    --bakelite-2:#2f1f17;
+    --brass:#c9962c;
+    --cartilla:#ede3cf;
+    --cartilla-dim:#cfc3a8;
+    --circuito:#4fd1c5;
+    --ring-w:2px;
+    --t-fast:140ms;
+    --t-med:340ms;
+  }
+  @media (prefers-reduced-motion: reduce){ :root{ --t-fast:0ms; --t-med:0ms; } }
+  @media (prefers-reduced-motion: no-preference){ html{ scroll-behavior:smooth; } }
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;}
+  body{
+    background:var(--bakelite); color:var(--cartilla);
+    font-family:'Inter',system-ui,sans-serif; min-height:100vh; position:relative; overflow-x:hidden;
+  }
+  #grain{
+    position:fixed; inset:0; pointer-events:none; z-index:0;
+    background-image:
+      repeating-linear-gradient(0deg, rgba(255,255,255,0.025) 0px, transparent 1px, transparent 3px),
+      radial-gradient(circle at 20% 30%, rgba(255,255,255,0.04), transparent 45%),
+      radial-gradient(circle at 80% 70%, rgba(255,255,255,0.03), transparent 50%);
+    opacity:0.85; transition:opacity var(--t-med) ease;
+  }
+  .wrap{ max-width:980px; margin:0 auto; padding:0 24px; position:relative; z-index:1; }
+
+  header{ padding:48px 0 28px; }
+  .eyebrow{ font-family:'IBM Plex Mono',monospace; font-size:12px; letter-spacing:0.14em; text-transform:uppercase; color:var(--brass); margin:0 0 10px; }
+  h1{ font-family:'Fraunces',serif; font-weight:600; font-size:clamp(28px,5vw,46px); line-height:1.05; margin:0 0 12px; }
+  h1 em{ color:var(--circuito); font-style:normal; }
+  .subhead{ font-size:15px; color:var(--cartilla-dim); max-width:560px; line-height:1.5; margin:0 0 18px; }
+  .quicknav{ display:flex; gap:18px; flex-wrap:wrap; }
+  .quicknav a{
+    font-family:'IBM Plex Mono',monospace; font-size:12px; color:var(--circuito);
+    text-decoration:none; border-bottom:1px solid color-mix(in srgb, var(--circuito) 40%, transparent);
+    padding-bottom:2px; transition:border-color var(--t-fast) ease;
+  }
+  .quicknav a:hover{ border-color:var(--circuito); }
+  .quicknav a:focus-visible{ outline:var(--ring-w) solid var(--circuito); outline-offset:3px; }
+
+  /* === FRANJA: LA LÍNEA, SIEMPRE VISIBLE PRIMERO === */
+  .timeline-overview{ padding:8px 0 36px; }
+  .overview-label{ font-family:'IBM Plex Mono',monospace; font-size:11px; letter-spacing:0.1em; text-transform:uppercase; color:var(--cartilla-dim); margin:0 0 16px; }
+  .track{ position:relative; display:flex; justify-content:space-between; align-items:flex-start; gap:6px; overflow-x:auto; padding:6px 2px 4px; }
+  .track::before{
+    content:""; position:absolute; top:32px; left:32px; right:32px; height:2px;
+    background:linear-gradient(to right, var(--brass), var(--circuito)); opacity:0.4; z-index:0;
+  }
+  .node{ position:relative; z-index:1; display:flex; flex-direction:column; align-items:center; gap:8px; flex:1 1 0; min-width:84px; }
+  .node-dot{
+    width:64px; height:64px; border-radius:50%; border:2px solid var(--cartilla-dim);
+    background:var(--bakelite-2); color:var(--cartilla); font-family:'IBM Plex Mono',monospace; font-size:11px;
+    display:flex; align-items:center; justify-content:center; text-align:center; cursor:pointer;
+    transition:transform var(--t-fast) ease, border-color var(--t-fast) ease, box-shadow var(--t-fast) ease;
+  }
+  .node-dot:hover{ transform:scale(1.06); }
+  .node-dot:focus-visible{ outline:var(--ring-w) solid var(--circuito); outline-offset:3px; }
+  .node-dot[data-visited="true"]{ border-color:var(--accent); box-shadow:0 0 0 4px color-mix(in srgb, var(--accent) 22%, transparent); }
+  .node-title{ font-size:11px; color:var(--cartilla-dim); text-align:center; line-height:1.3; max-width:96px; }
+
+  /* === DESPUÉS: DESCRIPCIÓN DE CADA HITO, EXPANDIBLE === */
+  .accordion{ padding-bottom:24px; }
+  .acc-item{ border:1px solid rgba(237,227,207,0.12); border-left:4px solid var(--accent); border-radius:6px; margin-bottom:14px; background:var(--bakelite-2); overflow:hidden; scroll-margin-top:24px; }
+  .acc-item h2{ margin:0; }
+  .acc-trigger{
+    width:100%; display:flex; align-items:center; gap:14px; text-align:left;
+    background:none; border:none; color:var(--cartilla); cursor:pointer;
+    padding:18px 20px; font-family:'Inter',sans-serif;
+  }
+  .acc-trigger:focus-visible{ outline:var(--ring-w) solid var(--circuito); outline-offset:-2px; }
+  .acc-year{ font-family:'IBM Plex Mono',monospace; font-size:13px; color:var(--accent); flex:0 0 auto; min-width:84px; }
+  .acc-title{ font-family:'Fraunces',serif; font-weight:600; font-size:17px; flex:1 1 auto; }
+  .marco-badge{
+    font-family:'IBM Plex Mono',monospace; font-size:11px; padding:4px 10px; border-radius:20px; flex:0 0 auto;
+    background:color-mix(in srgb, var(--accent) 22%, transparent); color:var(--accent);
+    border:1px solid color-mix(in srgb, var(--accent) 50%, transparent);
+  }
+  .chevron{ flex:0 0 auto; font-size:14px; color:var(--cartilla-dim); transition:transform var(--t-fast) ease; }
+  .acc-trigger[aria-expanded="true"] .chevron{ transform:rotate(180deg); }
+
+  .acc-panel-wrap{ display:grid; grid-template-rows:0fr; transition:grid-template-rows var(--t-med) ease; }
+  .acc-panel-wrap.open{ grid-template-rows:1fr; }
+  .acc-panel-inner{ overflow:hidden; }
+  .acc-panel{ padding:0 20px 22px; }
+  .pair{ display:grid; grid-template-columns:1fr 1fr; gap:14px; margin-bottom:14px; }
+  @media (max-width:560px){ .pair{ grid-template-columns:1fr; } }
+  .pair div{ background:rgba(0,0,0,0.18); border-radius:5px; padding:13px 15px; }
+  .label{ font-family:'IBM Plex Mono',monospace; font-size:10px; letter-spacing:0.1em; text-transform:uppercase; color:var(--cartilla-dim); margin:0 0 6px; }
+  .pair p, .row p{ margin:0; font-size:14px; line-height:1.5; }
+  .row{ margin-bottom:12px; }
+  blockquote{ margin:14px 0 0; padding:8px 0 0 14px; border-left:2px solid rgba(237,227,207,0.25); font-size:13px; font-style:italic; color:var(--cartilla-dim); }
+
+  section#referencias{ padding:8px 0 70px; }
+  .ref-title{ font-family:'Fraunces',serif; font-weight:600; font-size:20px; margin:0 0 16px; scroll-margin-top:24px; }
+  .refs p{ font-size:12.5px; line-height:1.7; color:var(--cartilla-dim); margin:0 0 10px; }
+</style>
+</head>
+<body>
+
+<div id="grain" aria-hidden="true"></div>
+
+<div class="wrap">
+
+  <header>
+    <p class="eyebrow">Línea de tiempo interactiva · 1947–2025</p>
+    <h1>De Radio Sutatenza<br>a la <em>IA</em></h1>
+    <p class="subhead">Cinco hitos de la lectura de López Benito y Santacana Mestre (2014), sintonizados con su aterrizaje concreto en Colombia.</p>
+    <nav class="quicknav">
+      <a href="#hito-1">Ir al primer hito ↓</a>
+      <a href="#referencias">Ver referencias ↓</a>
+    </nav>
+  </header>
+
+  <section class="timeline-overview" aria-label="Vista general de la línea de tiempo">
+    <p class="overview-label">La línea completa — toca un año para abrir su descripción</p>
+    <div class="track" id="track"></div>
+  </section>
+
+  <section class="accordion" id="hitos" aria-label="Descripción de cada hito">
+    <!-- generado por JS -->
+  </section>
+
+  <section id="referencias">
+    <h2 class="ref-title">Referencias</h2>
+    <div class="refs">
+      <p>Cronista.com. (2026, 16 de marzo). <em>Oficial y definitivo: El Ministerio de Educación podría eliminar el uso de celulares en clase: qué dice la ley</em>.</p>
+      <p>Función Pública. (1994). <em>Ley 115 de 1994, por la cual se expide la Ley General de Educación</em>.</p>
+      <p>López Benito, V. (Coord.) y Santacana Mestre, J. (Coord.). (2014). <em>Educación, tecnología digital y patrimonio cultural: para una educación inclusiva</em>. Ediciones Trea. <a href="https://elibro.net/es/ereader/ucuauhtemoc/117727?page=61" style="color:var(--circuito);">https://elibro.net/es/ereader/ucuauhtemoc/117727?page=61</a></p>
+      <p>Ministerio de Educación Nacional. (2025, 6 de mayo). <em>¡Colombia Aprende se transforma! El portal educativo del país ingresa a la era de la Inteligencia Artificial</em>.</p>
+      <p>Pérez, R. (2019), citado en <em>Revista Iberoamericana de Investigación en Educación</em>. (2021). <em>La radio educativa y su papel en la radicalización de la democracia</em>.</p>
+      <p>Vida Nueva Digital. (2017, 13 de noviembre). <em>Radio Sutatenza: una revolución cultural en el campo colombiano (1947-1994)</em>.</p>
+    </div>
+  </section>
+
+</div>
+
+<script>
+const stations = [
+  {
+    id: "hito-1", year: "1947", tickLabel: "1947", accent: "#c9962c",
+    titulo: "Medios masivos → Radio Sutatenza / ACPO", marco: "Humanismo",
+    mundoLabel: "Hito mundial",
+    mundo: "Expansión de la radio como medio educativo a distancia desde inicios del s. XX.",
+    colombiaLabel: "Hito colombiano",
+    colombia: "Acción Cultural Popular crea Radio Sutatenza en Sutatenza, Boyacá: clases radiales, cartillas, cartas y el semanario El Campesino, bajo el modelo de Educación Fundamental Integral.",
+    impacto: "Primer sistema masivo de educación a distancia del país, orientado a la dignificación del campesinado, sin depender de infraestructura escolar formal.",
+    cita: "“Una revolución educativa real cambia las formas de pensar, no solo el medio” (López Benito y Santacana Mestre, 2014, p. 57)."
+  },
+  {
+    id: "hito-2", year: "1999–2000", tickLabel: "99–00", accent: "#b88a3e",
+    titulo: "Optimismo de Papert → Computadores para Educar", marco: "Conductismo",
+    mundoLabel: "Hito mundial",
+    mundo: "Seymour Papert predice que el computador haría obsoleta la escuela y devolvería al individuo el control de su propia educación (López Benito y Santacana Mestre, 2014, p. 49).",
+    colombiaLabel: "Hito colombiano",
+    colombia: "Lanzamiento del programa estatal Computadores para Educar (CONPES 3063): dotación de hardware a escuelas públicas.",
+    impacto: "Primera política de gran escala para cerrar la brecha de acceso a tecnología en la educación pública.",
+    cita: "“Un cambio tecnológico no tiene por qué cambiar el mundo” (López Benito y Santacana Mestre, 2014, p. 55)."
+  },
+  {
+    id: "hito-3", year: "2010–2020", tickLabel: "10–20", accent: "#8e8d6e",
+    titulo: "Brecha de acceso → migración forzada a LMS", marco: "Constructivismo",
+    mundoLabel: "Hito mundial",
+    mundo: "La pandemia de COVID-19 obliga a una migración global y repentina hacia plataformas de gestión de aprendizaje (LMS).",
+    colombiaLabel: "Hito colombiano",
+    colombia: "Reducción sostenida de la brecha de acceso (19 a 4 estudiantes por computador, 2010–2018) seguida de la adopción masiva de plataformas virtuales en 2020.",
+    impacto: "Mejora medible en infraestructura que no garantizó, por sí sola, una transformación pedagógica real.",
+    cita: "“La escuela, el aula, hoy no es muy distinta de la del siglo XIX” (López Benito y Santacana Mestre, 2014, p. 50)."
+  },
+  {
+    id: "hito-4", year: "2021", tickLabel: "2021", accent: "#5fa6a0",
+    titulo: "M-learning espontáneo → Ley 2170", marco: "Cognitivismo",
+    mundoLabel: "Hito mundial",
+    mundo: "El m-learning como transformación cognitiva que ocurre fuera de la escuela, impulsada por la telefonía inteligente (López Benito y Santacana Mestre, 2014, pp. 57–61).",
+    colombiaLabel: "Hito colombiano",
+    colombia: "Ley 2170 de 2021: regula el uso de dispositivos móviles en preescolar, básica y media; obliga al MEN a formular lineamientos técnicos.",
+    impacto: "Primera respuesta institucional colombiana al m-learning espontáneo: no impulsa su adopción, lo contiene y regula.",
+    cita: "Conecta con el mecanismo de la dopamina y atención ante dispositivos interactivos (López Benito y Santacana Mestre, 2014, pp. 51–52)."
+  },
+  {
+    id: "hito-5", year: "2022 → 2025", tickLabel: "22–25", accent: "#4fd1c5",
+    titulo: "IA generativa → Colombia Aprende + CONPES 4144", marco: "Conectivismo",
+    mundoLabel: "Hito mundial",
+    mundo: "Lanzamiento de ChatGPT (nov. 2022): democratiza el acceso a la IA generativa y marca un punto de inflexión educativo global.",
+    colombiaLabel: "Hito colombiano",
+    colombia: "El portal Colombia Aprende incorpora un recomendador de contenidos basado en IA, enmarcado en la Política Nacional de IA (CONPES 4144, feb. 2025).",
+    impacto: "Primera integración formal de IA en infraestructura educativa pública nacional; tres años de distancia entre el hito global y su aterrizaje institucional.",
+    cita: "Se describen “inteligencias fragmentarias” en red, sin jerarquía fija (López Benito y Santacana Mestre, 2014, pp. 59–60)."
+  }
+];
+
+const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+const visited = new Set();
+
+function renderTrack(){
+  const track = document.getElementById('track');
+  track.innerHTML = '';
+  stations.forEach((s, i) => {
+    const node = document.createElement('div');
+    node.className = 'node';
+    node.innerHTML = `
+      <button class="node-dot" type="button" style="--accent:${s.accent}" data-visited="false" aria-label="Ir al hito ${s.year}: ${s.titulo}">${s.tickLabel}</button>
+      <span class="node-title">${s.year}</span>
+    `;
+    node.querySelector('.node-dot').addEventListener('click', () => goToHito(i));
+    track.appendChild(node);
+  });
+}
+
+function renderAccordion(){
+  const wrap = document.getElementById('hitos');
+  wrap.innerHTML = '';
+  stations.forEach((s, i) => {
+    const item = document.createElement('div');
+    item.className = 'acc-item';
+    item.id = s.id;
+    item.style.setProperty('--accent', s.accent);
+    item.innerHTML = `
+      <h2>
+        <button class="acc-trigger" type="button" id="trigger-${i}" aria-expanded="false" aria-controls="panel-${i}">
+          <span class="acc-year">${s.year}</span>
+          <span class="acc-title">${s.titulo}</span>
+          <span class="marco-badge">${s.marco}</span>
+          <span class="chevron" aria-hidden="true">⌄</span>
+        </button>
+      </h2>
+      <div class="acc-panel-wrap" id="panel-${i}" role="region" aria-labelledby="trigger-${i}">
+        <div class="acc-panel-inner">
+          <div class="acc-panel">
+            <div class="pair">
+              <div><p class="label">${s.mundoLabel}</p><p>${s.mundo}</p></div>
+              <div><p class="label">${s.colombiaLabel}</p><p>${s.colombia}</p></div>
+            </div>
+            <div class="row"><p class="label">Impacto social</p><p>${s.impacto}</p></div>
+            <blockquote>${s.cita}</blockquote>
+          </div>
+        </div>
+      </div>
+    `;
+    wrap.appendChild(item);
+    item.querySelector('.acc-trigger').addEventListener('click', () => toggleItem(i));
+  });
+}
+
+function toggleItem(i, forceOpen){
+  const btn = document.getElementById('trigger-' + i);
+  const panel = document.getElementById('panel-' + i);
+  const isOpen = btn.getAttribute('aria-expanded') === 'true';
+  const next = forceOpen === true ? true : !isOpen;
+  btn.setAttribute('aria-expanded', String(next));
+  panel.classList.toggle('open', next);
+  if(next){
+    visited.add(i);
+    document.querySelectorAll('.node-dot')[i].setAttribute('data-visited', 'true');
+    updateGrain();
+  }
+}
+
+function goToHito(i){
+  toggleItem(i, true);
+  const item = document.getElementById(stations[i].id);
+  item.scrollIntoView({ behavior: reduceMotion ? 'auto' : 'smooth', block: 'start' });
+  document.getElementById('trigger-' + i).focus();
+}
+
+function updateGrain(){
+  document.getElementById('grain').style.opacity = 0.85 - (visited.size / stations.length) * 0.85;
+}
+
+renderTrack();
+renderAccordion();
+</script>
+
+</body>
+</html>
